@@ -1,56 +1,33 @@
-# AQI Prediction using Random Forest Regressor
+# Estimating air quality from pollutant readings
 
-This project predicts the **Air Quality Index (AQI)** based on various air pollutants using a machine learning approach. It uses a **Random Forest Regressor** model trained on historical air quality data provided in a ZIP archive (`city_day.csv` inside it). The goal is to evaluate how well air pollutant concentrations can estimate the AQI level.
+[Explore the notebook](./PrateekDubey_Aqi_202401100400143.ipynb) · [Read the report](./Air%20Quality%20Index%20%28AQI%29%20Prediction%20Report.pdf) · [View the slides](./AQI%20Prediction%20Using%20Machine....pdf)
 
-## 📁 Dataset
+A random forest estimates daily Air Quality Index (AQI) from 11 pollutant measurements across Indian cities. The notebook compares the estimates with recorded AQI values on a held-out sample.
 
-The dataset used is the `city_day.csv` file, typically provided in a compressed `.zip` format. It includes daily readings of multiple pollutants from different Indian cities and corresponding AQI values.
+## Results from the saved run
 
-**Features used for prediction:**
-- PM2.5
-- PM10
-- NO
-- NO2
-- NOx
-- NH3
-- CO
-- SO2
-- O3
-- Benzene
-- Toluene
+| Test metric | Value |
+| --- | ---: |
+| R² | 0.95 |
+| Mean squared error | 429.13 |
+| Root mean squared error | ≈ 20.72 AQI points |
 
-**Target:**
-- AQI (Air Quality Index)
+The model uses readings from the same day as the target. The random split measures performance on held-out rows. Forecasting future days or generalizing to unseen cities would require a time-based or city-based split.
 
-## 🧪 Tech Stack
+## Reproduce the experiment
 
-- Python 3
-- Pandas
-- Matplotlib & Seaborn (for visualization)
-- Scikit-learn (for ML model and evaluation)
-- Google Colab (for notebook execution)
-- Random Forest Regressor
+1. Open the notebook in Google Colab. It uses Colab’s file uploader, pandas, scikit-learn, Matplotlib and Seaborn.
+2. Prepare a ZIP with `city_day.csv` at its root. The dataset is not bundled with this repository.
+3. Run the cells and upload the ZIP when prompted. The last cell prints the metrics and plots predicted against recorded AQI.
 
-## 🚀 How It Works
+### Required columns
 
-1. **Upload ZIP File**: The user uploads a `.zip` containing `city_day.csv`.
-2. **Extract and Load Data**: The code extracts the file and reads the dataset into a DataFrame.
-3. **Data Preprocessing**:
-   - Drops rows with missing values.
-   - Selects relevant feature columns.
-   - Scales features using `StandardScaler`.
-4. **Model Training**: Uses `RandomForestRegressor` to fit on training data.
-5. **Evaluation**:
-   - Calculates Mean Squared Error (MSE) and R² score.
-   - Visualizes actual vs. predicted AQI using a scatter plot.
+| Group | CSV columns |
+| --- | --- |
+| Particles | `PM2.5`, `PM10` |
+| Nitrogen compounds | `NO`, `NO2`, `NOx`, `NH3` |
+| Other gases | `CO`, `SO2`, `O3` |
+| Organic compounds | `Benzene`, `Toluene` |
+| Target | `AQI` |
 
-## 📊 Output
-
-- **MSE** and **R² Score**: Printed in the console.
-- **Scatter Plot**: Displays comparison between actual and predicted AQI values.
-
-## 🧠 Requirements
-
-Make sure the following Python libraries are installed:
-```bash
-pip install pandas matplotlib seaborn scikit-learn
+The notebook drops rows with missing values before selecting columns, splits the remaining data 80/20 with seed 42, and fits the scaler on the training set. The forest has no fixed seed, so scores can vary slightly between runs.
